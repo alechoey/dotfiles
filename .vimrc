@@ -5,6 +5,16 @@ set rtp+=/usr/local/opt/fzf
 
 execute pathogen#infect()
 
+call plug#begin()
+
+" List your plugins here
+Plug 'tpope/vim-sensible'
+Plug 'leafgarland/typescript-vim'
+Plug 'peitalin/vim-jsx-typescript'
+Plug 'neoclide/coc.nvim', {'branch': 'release'}
+
+call plug#end()
+
 " enable syntax highlighting
 syntax enable
 
@@ -34,6 +44,7 @@ set listchars=tab:▸\ ,trail:•
 set magic                                                    " for regular expressions turn magic on
 set mat=2                                                    " how many tenths of a second to blink when matching brackets
 set number                                                   " show line numbers
+set relativenumber
 set ruler                                                    " show where you are
 set scrolloff=3                                              " show context above/below cursorline
 set showcmd
@@ -151,13 +162,15 @@ endif
 syntax enable
 
 " Colorscheme
-set background=dark
-colorscheme solarized
-" if has("gui_running")
-" else
-"     colorscheme desert
-"     let g:colors_name="desert"
-" endif
+if has("gui_running")
+    set background=dark
+    colorscheme solarized
+else
+    let g:tokyonight_style = 'night' " available: night, storm
+    let g:tokyonight_enable_italic = 1
+
+    colorscheme tokyonight
+endif
 
 
 " Set extra options when running in GUI mode
@@ -166,6 +179,7 @@ colorscheme solarized
     set guioptions-=e
     set t_Co=256
     set guitablabel=%M\ %t
+    set guifont=InconsolataNerdFontCompleteM-Medium:h16
 " endif
 
 " Set utf8 as standard encoding and en_US as the standard language
@@ -420,3 +434,18 @@ function! <SID>BufcloseCloseIt()
      execute("bdelete! ".l:currentBufNum)
    endif
 endfunction
+
+" Typescript configuration
+
+let g:coc_global_extensions = [
+  \ 'coc-tsserver'
+  \ ]
+
+if isdirectory('./node_modules') && isdirectory('./node_modules/prettier')
+  let g:coc_global_extensions += ['coc-prettier']
+endif
+
+if isdirectory('./node_modules') && isdirectory('./node_modules/eslint')
+  let g:coc_global_extensions += ['coc-eslint']
+endif
+

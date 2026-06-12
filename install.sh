@@ -1,10 +1,10 @@
-#! /usr/local/bin/bash
+#! /usr/bin/env bash
+
 pushd `dirname $0` > /dev/null
 SCRIPT_PATH=`pwd`
 popd > /dev/null
 
 HOMEBREW_PACKAGES=(
-  'bash'
   'git'
   'vim'
   'tmux'
@@ -19,17 +19,27 @@ HOMEBREW_PACKAGES=(
 
 declare -A VIM_PACKAGE_REMOTES
 VIM_PACKAGE_REMOTES=(
-  [ctrlp.vim]='git@github.com:kien/ctrlp.vim.git'
-  [fzf.vim]='git@github.com:junegunn/fzf.vim.git'
-  [nerdtree]='git@github.com:scrooloose/nerdtree.git'
-  [supertab]='git@github.com:ervandew/supertab.git'
-  [typescript-vim]='git@github.com:leafgarland/typescript-vim.git'
-  [vim-airline-themes]='git@github.com:vim-airline/vim-airline-themes.git'
-  [vim-airline]='git@github.com:vim-airline/vim-airline.git'
-  [vim-colors-solarized]='git@github.com:altercation/vim-colors-solarized.git'
-  [vim-fugitive]='git@github.com:tpope/vim-fugitive.git'
-  [vim-ruby]='git@github.com:vim-ruby/vim-ruby.git'
-  [vim-unimpaired]='git@github.com:tpope/vim-unimpaired.git'
+  ['fzf.vim']='git@github.com:junegunn/fzf.vim.git'
+  ['nerdtree']='git@github.com:scrooloose/nerdtree.git'
+  ['supertab']='git@github.com:ervandew/supertab.git'
+  ['tsuquyomi']='git@github.com:Quramy/tsuquyomi.git'
+  ['typescript-vim']='git@github.com:leafgarland/typescript-vim.git'
+  ['vim-abolish']='git://github.com/tpope/vim-abolish.git'
+  ['vim-airline']='git@github.com:vim-airline/vim-airline.git'
+  ['vim-airline-themes']='git@github.com:vim-airline/vim-airline-themes.git'
+  ['vim-colors-solarized']='git@github.com:altercation/vim-colors-solarized.git'
+  ['vim-commentary']='git@github.com:tpope/vim-commentary.git'
+  ['vim-dadbod']='git@github.com:tpope/vim-dadbod.git'
+  ['vim-elixir']='git@github.com:elixir-lang/vim-elixir.git'
+  ['vim-endwise']='git@github.com:tpope/vim-endwise.git'
+  ['vim-fugitive']='git@github.com:tpope/vim-fugitive.git'
+  ['vim-rails']='git@github.com:tpope/vim-rails.git'
+  ['vim-repeat']='git@github.com:tpope/vim-repeat.git'
+  ['vim-ruby']='git@github.com:vim-ruby/vim-ruby.git'
+  ['vim-surround']='git@github.com:tpope/vim-surround.git'
+  ['vim-tbone']='git@github.com:tpope/vim-tbone.git'
+  ['vim-unimpaired']='git@github.com:tpope/vim-unimpaired.git'
+  ['vim-typescript']='git@github.com:leafgarland/typescript-vim.git'
 )
 
 install_brew_package() {
@@ -56,7 +66,9 @@ install_vim_package() {
   ls -H "$HOME/.vim/bundle/$package_name" > /dev/null
   if [[ $? != 0 ]];
   then
+    echo "Installing $package_name"
     git clone --quiet $git_remote "$HOME/.vim/bundle/$package_name"
+    echo "Done installing $package_name"
   else
     echo "$git_remote was already installed"
   fi
@@ -127,6 +139,8 @@ then
     echo 'Would have installed brew, but --dry-run was enabled'
   else
     /usr/bin/ruby -e "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/master/install)"
+    echo 'eval "$(/opt/homebrew/bin/brew shellenv)"' >> $HOME/.zprofile
+    eval "$(/opt/homebrew/bin/brew shellenv)"
   fi
 else
   echo 'brew already installed; skipping'
@@ -166,7 +180,6 @@ do
 done
 
 # Backup and link all the dotfiles
-link_and_backup_dotfile '.bash'
 link_and_backup_dotfile '.gitconfig'
 link_and_backup_dotfile '.gitk'
 link_and_backup_dotfile '.tmux.conf'

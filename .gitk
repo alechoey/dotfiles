@@ -1,5 +1,5 @@
 set mainfont {{DejaVu Sans} 12}
-set textfont {{Inconsolata-dz for Powerline Nerd Font Complete} 14}
+set textfont {{Inconsolata Nerd Font Mono} 14}
 set uifont {sans 10 bold}
 set tabstop 4
 set findmergefiles 0
