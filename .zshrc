@@ -1,6 +1,19 @@
-export TERM="xterm-256color"
 # If you come from bash you might have to change your $PATH.
-export PATH=$HOME/bin:/usr/local/bin:$PATH
+export PATH=/opt/homebrew/bin:$PATH
+
+# Add MacVim (mvim)
+export PATH=/Applications/MacVim.app/Contents/bin:$PATH
+# Add Visual Studio Code (code)
+export PATH="$PATH:/Applications/Visual Studio Code.app/Contents/Resources/app/bin"
+# Add Docker Desktop for Mac (docker)
+export PATH=$PATH:/Applications/Docker.app/Contents/Resources/bin
+
+# Add go binaries to path
+export GOPATH=$HOME/golang
+export PATH=$PATH:$GOPATH/bin
+
+export CARGOPATH=$HOME/.cargo
+export PATH=$PATH:$CARGOPATH/bin
 
 # Path to your oh-my-zsh installation.
 export ZSH=/Users/alechoey/.oh-my-zsh
@@ -109,7 +122,6 @@ plugins=(
     osx
     rails
     rbenv
-    rfind
     ssh-agent
     tmux
     vi-mode
@@ -152,28 +164,200 @@ alias gcap='git commit -a --amend --no-edit  && gpf'
 alias grc='git rebase --continue'
 alias gp='git push'
 alias gpf='git push --force-with-lease'
+alias gprunebranch='git fetch -p ; git branch -r | awk '{print $1}' | egrep -v -f /dev/fd/0 <(git branch -vv | grep origin) | awk '{print $1}' | xargs git branch -d'
+# git branch --merged | grep -Ev "development|master|main" > /tmp/merged-branches && vim /tmp/merged-branches && xargs git branch -D < /tmp/merged-branches'
 alias ls='ls -a'
 alias be='bundle exec'
 alias -g grn='grep -rn --color '
 
-export NVM_DIR="/Users/alechoey/.nvm"
-[ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"  # This loads nvm
+alias base64url="base64 | sed 's/+/-/g; s,/,_,g'"
+alias claude="claude --allow-dangerously-skip-permissions"
 
-export PATH="$HOME/.rbenv/bin:$PATH"
-if which rbenv > /dev/null; then eval "$(rbenv init -)"; fi
 export PATH="/usr/local/opt/mysql@5.6/bin:$PATH"
 export PATH="/usr/local/sbin:$PATH"
 
 test -s "$HOME/.kiex/scripts/kiex" && source "$HOME/.kiex/scripts/kiex"
 
-source "$HOME/.localrc"
-source '/usr/local/Caskroom/google-cloud-sdk/latest/google-cloud-sdk/path.zsh.inc'
-source '/usr/local/Caskroom/google-cloud-sdk/latest/google-cloud-sdk/completion.zsh.inc'
-
-export PATH="$HOME/.yarn/bin:$PATH"
-
 [ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
 
-if [ -z "$TMUX" ]; then
-    tmux attach -t default || tmux new -s default
+export PYENV_ROOT="$HOME/.pyenv"
+command -v pyenv >/dev/null || export PATH="$PYENV_ROOT/bin:$PATH"
+eval "$(pyenv init -)"
+
+# Allow compilers to find openssl@3
+export LDFLAGS="-L/opt/homebrew/opt/openssl@3/lib"
+export CPPFLAGS="-I/opt/homebrew/opt/openssl@3/include"
+export PKG_CONFIG_PATH="/opt/homebrew/opt/openssl@3/lib/pkgconfig"
+
+# Allow autocompletion for poetry
+fpath+=~/.zfunc
+autoload -Uz compinit && compinit
+
+
+# JINA_CLI_BEGIN
+
+## autocomplete
+if [[ ! -o interactive ]]; then
+    return
 fi
+
+compctl -K _jina jina
+
+_jina() {
+  local words completions
+  read -cA words
+
+  if [ "${#words}" -eq 2 ]; then
+    completions="$(jina commands)"
+  else
+    completions="$(jina completions ${words[2,-2]})"
+  fi
+
+  reply=(${(ps:
+:)completions})
+}
+
+# session-wise fix
+ulimit -n 4096
+export OBJC_DISABLE_INITIALIZE_FORK_SAFETY=YES
+
+# JINA_CLI_END
+
+
+# xhost + 127.0.0.1
+
+
+# zinit light jonmosco/kube-ps1
+PROMPT='$(kube_ps1)'$PROMPT # or RPROMPT='$(kube_ps1)'
+
+alias ae='asdf exec'
+export PATH="$HOME/.asdf/shims:$PATH"
+
+export PATH="$HOME/.rbenv/bin:$PATH"
+if which rbenv > /dev/null; then eval "$(rbenv init -)"; fi
+
+eval "$(nodenv init - zsh)"
+
+# bun completions
+[ -s "/Users/alechoey/.bun/_bun" ] && source "/Users/alechoey/.bun/_bun"
+
+# bun
+export BUN_INSTALL="$HOME/.bun"
+export PATH="$BUN_INSTALL/bin:$PATH"
+export PATH="$HOME/.local/bin:$PATH"
+
+# opencode
+export PATH=/Users/alechoey/.opencode/bin:$PATH
+
+# Claude Oracle
+export PATH="$HOME/.oracle:$PATH"
+
+# Added by Antigravity
+export PATH="/Users/alechoey/.antigravity/antigravity/bin:$PATH"
+
+# mise version manager
+eval "$(mise activate zsh)"
+
+#compdef gt
+###-begin-gt-completions-###
+#
+# yargs command completion script
+#
+# Installation: gt completion >> ~/.zshrc
+#    or gt completion >> ~/.zprofile on OSX.
+#
+_gt_yargs_completions()
+{
+  local reply
+  local si=$IFS
+  IFS=$'
+' reply=($(COMP_CWORD="$((CURRENT-1))" COMP_LINE="$BUFFER" COMP_POINT="$CURSOR" gt --get-yargs-completions "${words[@]}"))
+  IFS=$si
+  _describe 'values' reply
+}
+compdef _gt_yargs_completions gt
+###-end-gt-completions-###
+
+# ============================================
+# Worktree Slot Navigation (za-zi/zm/zl)
+# ============================================
+# Naming convention: [repo]-worktree-[a|b|c]
+# Example: mutiny-frontend-worktree-a
+
+# Get base repo name (strips -worktree-X suffix if present)
+function _wt_base() {
+  local root
+  root=$(git rev-parse --show-toplevel 2>/dev/null) || return 1
+  local name=$(basename "$root")
+  # Strip -worktree-[a-z] suffix
+  [[ "$name" =~ ^(.+)-worktree-[a-z]$ ]] && echo "${match[1]}" || echo "$name"
+}
+
+# Jump to worktree slot (creates if doesn't exist)
+# Usage: _wt_jump <slot> [branch-name]
+function _wt_jump() {
+  local slot=$1
+  local branch_name=$2
+  local base=$(_wt_base) || { echo "Not in a git repository"; return 1; }
+  local parent=$(dirname "$(git rev-parse --show-toplevel)")
+  local target="${parent}/${base}-worktree-${slot}"
+
+  if [[ -d "$target" ]]; then
+    cd "$target"
+    echo "→ $(git branch --show-current) [$slot]"
+  else
+    # Worktree doesn't exist, create it
+    local branch="${branch_name:-wt-${slot}}"
+    echo "Creating worktree: ${base}-worktree-${slot} with branch ${branch}"
+
+    if git worktree add -b "$branch" "$target" HEAD; then
+      cd "$target"
+      echo "→ $branch [$slot]"
+    else
+      echo "Failed to create worktree. Branch '$branch' may already exist."
+      echo "Try: z${slot} <new-branch-name>"
+      return 1
+    fi
+  fi
+}
+
+# Jump to main repo
+function zm() {
+  local base=$(_wt_base) || { echo "Not in a git repository"; return 1; }
+  local parent=$(dirname "$(git rev-parse --show-toplevel)")
+  local target="${parent}/${base}"
+  [[ -d "$target" ]] && cd "$target" && echo "→ $(git branch --show-current) [main]" || echo "Main repo not found"
+}
+
+# List worktree slots
+function zl() {
+  local base=$(_wt_base) || { echo "Not in a git repository"; return 1; }
+  local parent=$(dirname "$(git rev-parse --show-toplevel)")
+  echo "Worktrees for ${base}:"
+  for slot in main a b c d e f g h i; do
+    local target=$([[ "$slot" == "main" ]] && echo "${parent}/${base}" || echo "${parent}/${base}-worktree-${slot}")
+    if [[ -d "$target" ]]; then
+      local branch=$(cd "$target" && git branch --show-current 2>/dev/null)
+      printf "  [%-4s] %s\n" "$slot" "$branch"
+    else
+      printf "  [%-4s] (not created)\n" "$slot"
+    fi
+  done
+}
+
+function za() { _wt_jump a "$1"; }
+function zb() { _wt_jump b "$1"; }
+function zc() { _wt_jump c "$1"; }
+function zd() { _wt_jump d "$1"; }
+function ze() { _wt_jump e "$1"; }
+function zf() { _wt_jump f "$1"; }
+function zg() { _wt_jump g "$1"; }
+function zh() { _wt_jump h "$1"; }
+function zi() { _wt_jump i "$1"; }
+
+# >>> railway initialize >>>
+source "$HOME/.railway/env"
+# <<< railway initialize <<<
+
+# Local, machine-specific secrets (API keys, tokens) — not tracked in git
+[ -f "$HOME/.zshrc.local" ] && source "$HOME/.zshrc.local"
