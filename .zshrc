@@ -119,7 +119,6 @@ plugins=(
     git
     git-extras
     npm
-    osx
     rails
     rbenv
     ssh-agent
