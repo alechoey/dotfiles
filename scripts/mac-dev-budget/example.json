@@ -1,0 +1,16 @@
+{
+  "native": "mobile",
+  "workspaces": {
+    "api": {
+      "defaults": {
+        "API_WORKSPACE_CONCURRENCY": "1",
+        "API_MAX_CONCURRENT_TSC": "1",
+        "FALLOW_AUDIT_CACHE_MAX_AGE_DAYS": "2"
+      },
+      "shared_infra": "API_AGENT_SHARED_INFRA"
+    },
+    "web": {
+      "defaults": { "E2E_WORKERS": "1" }
+    }
+  }
+}
